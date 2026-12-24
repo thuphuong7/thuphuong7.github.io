@@ -1,0 +1,43 @@
+:root{--ink:#251d19;--line:#ded6ce;--blue:#ae3e29;--green:#33654a;--sub:#716660;--amber:#934a16;--muted:#f4efe9;--paper:#fffdf9;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{background:#f3efea;color:var(--ink);letter-spacing:-.022em}
+header{color:var(--ink);background:#faf7f2;border-bottom:1px solid #cfc5bb;box-shadow:0 1px 2px #49241104}
+.word{font-weight:760;letter-spacing:-.06em}.word svg{fill:#df533b}
+nav button,.user button{color:#554940}
+nav button{border-radius:0;border:0;padding-block:7px;border-bottom:2px solid transparent}
+nav button.active,header button:hover{background:transparent;color:var(--ink);border-color:var(--ink)}
+nav button.active{font-weight:650}.pf{color:#7e3325;background:#f4d9ca}
+aside{background:#f9f6f2;border-color:#cfc5ba}
+h1,h2{letter-spacing:-.05em;font-weight:700}
+.count{background:none;font:15px var(--mono);padding:0;color:var(--sub)}
+.head h2{font-size:27px}.head .outline{color:white;background:#2b221e;border-color:#29211c}
+.head .outline:hover,.primary:hover{background:#533427}
+button{border-radius:6px}button:hover{background:#efe7dd}.icon{color:#74665b}
+.search,.dates input,.qty,dialog input,textarea{background:#fffdf9;border-color:#d8cec5}
+.search kbd{background:transparent;border-color:#dacfc6}.search:focus-within{border-color:#b6442c}
+.msg:hover{background:#efeae4}.msg.sel{background:#f6e3da;box-shadow:inset 3px 0 #d4482e}
+.avatar{background:#eee7df!important;color:#58473b!important;border:1px solid #d8ccbf;font-weight:560}
+.sel .avatar,.sender .avatar{background:#f7c8b3!important;color:#732d1c!important;border-color:#ebb89b}
+.stat{color:#4d5a55}.stat:before{background:#667c71}.stat.warn{color:#aa391e}.stat.warn:before{background:#d14a30}
+.stat.pass{color:#38694b}.stat.pass:before{background:#477f5c}
+article{background:radial-gradient(ellipse at 0 0,#f9f6f2,transparent 70%),#ede7e1}
+.scroll{background-image:url(grain.svg);scrollbar-color:#d0c7bd transparent}
+.scroll>section:first-child{background:#fcf9f5}
+.mail{padding-top:20px}.body{color:#332924}.toolbar .req,.sender time,.sku,.msg time,.total,.right:not(.labels .right),.qty{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.toolbar .req,.sender time{letter-spacing:-.035em}.toolbar .sep{border-color:#d6cbc0}
+.quote{background:transparent;border-color:#cdc2b7;padding-block:22px 42px}.quote h2{font-size:23px}
+.tag{color:#893724;background:transparent;border:1px solid #dcb6a5;border-radius:4px}.tag:hover{background:#f7e5db}
+.dates label,.footnote,.item.labels{color:#655950}
+.table{background:var(--paper) url(grain.svg);border-radius:3px;border:1px solid #d6cbc2;box-shadow:0 1px 2px #62443623,3px 5px 0 -2px #fbf7f0,3px 5px 1px -1px #c7b9ac,6px 12px 18px -6px #5840322b;padding-inline:18px}
+.item{padding-inline:0;border-color:#d9cfc6}.item.labels{background:none;border-bottom:1px solid #45382f;font-weight:560}.labels+.item{border-top:0}
+.qty{background:#fffdf8}.pic{background:#efe9e0}.pic svg{filter:sepia(.15) drop-shadow(0 2px 1px #23160832)}
+.outline{border-color:#d6cbc1;background:#fcf9f5;box-shadow:0 2px 3px #4a362210}
+.outline:hover{background:#f6eee5}.action{background:#fcfaf6;border-color:#d6cdc5;box-shadow:none}
+.primary,.dark{background:#281f1a;border-color:#211813;color:#fffaf7;box-shadow:0 2px 4px #43221120}
+.primary:hover{background:#50372c}.total{letter-spacing:-.065em}.notice{background:#fff3ed;color:#8d341d;border-color:#deae9a;border-radius:4px}
+dialog,.dtop,.dfoot{background:#fcf9f4}dialog{border-radius:9px}
+.sheet{max-width:1040px;background:#fefbf6 url(grain.svg);margin:36px auto;border:1px solid #ded5cc;box-shadow:0 12px 26px -8px #74533c22;padding:36px clamp(20px,4vw,60px)}
+.line,.pick{background:none}.line:hover,.pick:hover{background:#f3ece3}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#bc442a}
+@media(max-width:1100px){.table{padding-inline:10px}.sheet{margin:16px}}
+@media(max-width:900px){.table{padding-inline:8px}.item .right{font-size:13px}.msg time{font-size:11.5px}}
+@media(max-width:760px){.table{padding-inline:12px}.sheet{margin:8px;padding:21px 13px}.total{letter-spacing:-.06em}.quote h2{font-size:20px}.msg time{font-size:12px}.dates input{height:40px}.item .right{font-size:14px}}

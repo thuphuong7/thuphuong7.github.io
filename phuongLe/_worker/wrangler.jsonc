@@ -1,0 +1,9 @@
+{
+ "name":"phuongle",
+ "main":"dist/server/index.js",
+ "compatibility_date":"2026-04-01",
+ "workers_dev":true,
+ "ai":{"binding":"AI"},
+ "d1_databases":[{"binding":"DB","database_name":"phuongle-beamdesk-quota"}],
+ "build":{"command":"node build.mjs"}
+}
