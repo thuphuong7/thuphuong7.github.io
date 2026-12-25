@@ -21,14 +21,17 @@ async function processRequest(x){
  try{
   const res=await fetch('./api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:x.body}),signal:AbortSignal.timeout(24000)})
   if(res.status===429)throw Error('Daily limit reached. Continue locally or request more access.')
-  if(!res.ok)throw Error()
+  if(!res.ok){
+   const reason=(await res.json().catch(()=>({}))).reason||res.status
+   throw Error('Live extraction unavailable ('+reason+'). Choose Create request again to continue locally.')
+  }
   const data=await res.json()
   if(!form.isConnected||!dialog.open)return false
   x.rows=data.items.map(item=>({id:gear.findIndex(g=>g[1]===item.sku),qty:item.qty||0,name:'Unmatched item'}))
   x.initial.rows=structuredClone(x.rows);x.replacements=[];x.cloud=true
   return true
  }catch(e){
-  live.checked=false;msg.textContent=e.message.startsWith('Daily limit')?e.message:'Live extraction unavailable. Choose Create request again to continue locally.'
+  live.checked=false;msg.textContent=/^(Daily limit|Live extraction unavailable)/.test(e.message)?e.message:'Live extraction unavailable. Choose Create request again to continue locally.'
   msg.scrollIntoView({block:'nearest'});return false
  }finally{buttons.forEach(el=>el.disabled=false)}
 }

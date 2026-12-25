@@ -27,18 +27,18 @@ window.addEventListener('storage',e=>{if(e.key===themeKey)applyTheme(e.newValue)
 const linkStyle=(file)=>{let node=document.createElement('link');node.rel='stylesheet';node.href=file;document.head.append(node)}
 linkStyle(story?'story.css':'app.css')
 if(coralUI)linkStyle('coral.css')
-linkStyle('theme.css')
+linkStyle('theme.css?brand=2')
 </script></head><body>
 <header><div class="word beam-brand">Beamdesk</div><nav id=nav></nav><div class="user"><button id=settings title="Settings" aria-label="Settings" onclick="emailSettings()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.4 2.1 1.2 2.4-.7 2 3.5-1.8 1.9v3.4l1.8 1.9-2 3.5-2.4-.7-2.1 1.2L14 22h-4l-.6-2.4-2.1-1.2-2.4.7-2-3.5 1.8-1.9v-3.4L2.9 8.4l2-3.5 2.4.7 2.1-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></button><button id=about onclick="help()">Demo guide</button><span class=pf>P</span></div></header>
 <main id=main></main><dialog id=dialog></dialog><div role=status id=toast></div><section id=print></section>
-<script src="received.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="live.js"></script><script src="mail.js"></script><script>
+<script src="received.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="live.js?model=2"></script><script src="mail.js"></script><script>
 if(story){document.body.innerHTML='';document.body.className=version==='3'?'revision':'package'}
 else if(version&&version!=='2'){
 const brand=document.querySelector('.word')
 const home=document.createElement('a')
 home.innerHTML=brand.innerHTML;home.href='?v='+version;home.className='word beam-brand';home.title='Back to the case study';home.style.cssText='text-decoration:none;color:inherit';brand.replaceWith(home)
 }
-let entry=document.createElement('script');entry.src=story?'story.js':'app.js';entry.onload=()=>{
+let entry=document.createElement('script');entry.src=story?'story.js?brand=2':'app.js';entry.onload=()=>{
  const toggle=document.createElement('button')
  toggle.id='themeSwitch'
  toggle.type='button'

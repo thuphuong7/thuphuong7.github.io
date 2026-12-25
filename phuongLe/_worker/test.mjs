@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const db=new DatabaseSync(':memory:')
 const env={AI:{async run(model,opt){
  calls++
- assert.equal(model,'@cf/meta/llama-3.1-8b-instruct')
+ assert.equal(model,'@cf/meta/llama-3.3-70b-instruct-fp8-fast')
  assert.equal(opt.max_tokens,420)
  return {response:{items:[{sku:'SKY-BI',qty:2}]}}
 }},DB:{prepare(sql){
