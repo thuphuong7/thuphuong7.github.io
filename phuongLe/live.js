@@ -27,11 +27,23 @@ async function processRequest(x){
   }
   const data=await res.json()
   if(!form.isConnected||!dialog.open)return false
-  x.rows=data.items.map(item=>({id:gear.findIndex(g=>g[1]===item.sku),qty:item.qty||0,name:'Unmatched item'}))
-  x.initial.rows=structuredClone(x.rows);x.replacements=[];x.cloud=true
+  const proposed=data.items.map(item=>({id:gear.findIndex(g=>g[1]===item.sku),qty:item.qty||0,name:'Unmatched item'}))
+  reconcileEquipment(x,proposed)
   return true
  }catch(e){
   live.checked=false;msg.textContent=/^(Daily limit|Live extraction unavailable)/.test(e.message)?e.message:'Live extraction unavailable. Choose Create request again to continue locally.'
   msg.scrollIntoView({block:'nearest'});return false
  }finally{buttons.forEach(el=>el.disabled=false)}
+}
+
+function reconcileEquipment(x,proposed){
+ const key=rows=>rows.map(row=>row.id+'x'+row.qty).sort().join(',')
+ const local=x.rows
+ x.cloud=true
+ if(local.length&&key(local)!==key(proposed)){
+  x.discrepancy=proposed.length?'AI and catalogue rules disagree. Check the suggested equipment against the email.':'AI found no equipment. Check the catalogue suggestions against the email.'
+  x.aiRows=proposed
+  if(!local.every(row=>row.id>=0&&row.qty>0)&&proposed.length&&!x.replacements?.length)x.rows=proposed
+ }else x.rows=proposed
+ x.initial.rows=structuredClone(x.rows)
 }

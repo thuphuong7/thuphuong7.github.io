@@ -35,3 +35,15 @@ assert.equal(label({id:1045},true),'Jan 8, 2027 · 9:24 AM PT')
 assert.equal(label({id:1042}),'Jan 7 · 4:35 PM')
 assert.equal(label({id:1049,receivedAt:'2026-07-25T01:00:00Z'}),'Jul 24 · 6:00 PM')
 assert.equal(label({id:1050,time:'2:35 PM'}),'Date unavailable · 2:35 PM')
+
+import vm from 'node:vm'
+vm.runInNewContext(readFileSync('../engine.js','utf8')+'\n'+readFileSync('../live.js','utf8')+`
+for(const proposed of [[],[{qty:4,id:1}],[{qty:2,id:1}]]){
+ const x=create(samples[3],1045)
+ reconcileEquipment(x,proposed)
+ assert.equal(x.rows.length,1)
+ assert.equal(x.rows[0].qty,2)
+ assert.equal(summary(x).sum,840)
+ assert.equal(!!x.discrepancy,proposed[0]?.qty!==2)
+ if(x.discrepancy)assert(summary(x).issues.includes(x.discrepancy))
+}`,{assert,structuredClone})

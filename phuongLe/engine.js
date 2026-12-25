@@ -93,6 +93,7 @@ const money=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).
 function summary(r){
  let days=(Date.parse(r.to)-Date.parse(r.from))/86400000+1
  let issues=[],sum=0,units={}
+ if(r.discrepancy&&!r.checked)issues.push(r.discrepancy)
  if(!r.from)issues.push('Confirm pickup date')
  if(!r.to)issues.push('Confirm return date')
  if(days<1)issues.push('Check date order')
