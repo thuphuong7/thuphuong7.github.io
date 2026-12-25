@@ -5,7 +5,7 @@ const studio=revise?'Glasshouse Pictures':'Northline Films'
 const dates=revise?'25–26 Jan 2027':'12–14 Jan 2027'
 const total=revise?'$840.00':'$2,970.00'
 const logo='<svg width="27" height="27" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M0 26 10 5h6L6 26zm9 0L19 5h6L15 26zm9 0L28 5h4v5l-8 16z"/></svg> Beamdesk'
-const brand='<a class="logo" href="#top">'+logo+'</a>'
+const brand='<a class="logo beam-brand" href="#top">Beamdesk</a>'
 const lines=revise?[['2 × SkyBox Bi','$840.00']]:[['2 × SkyBox RGB-Bi','$1,500.00'],['4 × Underwater Panel','$1,200.00'],['3 × Wireless Dimmer','$270.00']]
 const staging=revise?[
  ['Read the change','Counting every mention gives six lights.','The customer changed the order from four lights to two. Keep the original email beside the draft.'],

@@ -88,3 +88,18 @@ header .user{gap:7px}
 dialog .dfoot{flex-wrap:wrap}
 .demoInfo{padding:38px 0;border-bottom:1px solid var(--rule)}.demoInfo a,.aiBox a,.content a{color:var(--accent,var(--blue));font-weight:570;text-decoration:underline;text-underline-offset:4px}.demoInfo p{font-size:16px;margin:14px 0}
 .aiBox{font-size:14px;border-top:1px solid var(--line);padding-top:12px}.aiBox .check{margin-top:0}
+
+/* Shared Beamdesk lockup across the case study, inbox and roadmap. */
+header .beam-brand:is(.word,.logo){
+ display:inline-flex;align-items:center;flex:none;gap:7px;
+ font:750 25px/1.15 Inter,Arial,sans-serif;letter-spacing:-.065em;
+ white-space:nowrap;text-decoration:none;color:inherit
+}
+header .beam-brand::before{
+ content:"";flex:none;width:27px;height:27px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23df533b' d='M0 26 10 5h6L6 26zm9 0L19 5h6L15 26zm9 0L28 5h4v5l-8 16z'/%3E%3C/svg%3E")
+}
+@media(max-width:1000px){
+ header .beam-brand:is(.word,.logo){font-size:21px;gap:6px}
+ header .beam-brand::before{width:22px;height:22px}
+}
