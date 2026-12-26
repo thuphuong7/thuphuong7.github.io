@@ -8,7 +8,9 @@ const coralUI=!story&&version==='2'
 const themeKey='beamdesk-theme'
 const root=document.documentElement
 root.dataset.surface=story?'story':'desk'
+const systemTheme=matchMedia('(prefers-color-scheme: dark)')
 function applyTheme(value){
+ if(value!=='light'&&value!=='dark')value=systemTheme.matches?'dark':'light'
  root.dataset.theme=value==='dark'?'dark':'light'
  const toggle=document.querySelector('#themeSwitch')
  if(!toggle)return
@@ -23,13 +25,14 @@ function syncTheme(){
 }
 syncTheme()
 window.addEventListener('pageshow',syncTheme)
-window.addEventListener('storage',e=>{if(e.key===themeKey)applyTheme(e.newValue)})
+window.addEventListener('storage',e=>{if(!e.key||e.key===themeKey)syncTheme()})
+systemTheme.addEventListener('change',syncTheme)
 const linkStyle=(file)=>{let node=document.createElement('link');node.rel='stylesheet';node.href=file;document.head.append(node)}
-linkStyle(story?'story.css':'app.css')
+linkStyle(story?'story.css?ui=4':'app.css?ui=4')
 if(coralUI)linkStyle('coral.css')
-linkStyle('theme.css?brand=2')
+linkStyle('theme.css?ui=4')
 </script></head><body>
-<header><div class="word beam-brand">Beamdesk</div><nav id=nav></nav><div class="user"><button id=settings title="Settings" aria-label="Settings" onclick="emailSettings()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.4 2.1 1.2 2.4-.7 2 3.5-1.8 1.9v3.4l1.8 1.9-2 3.5-2.4-.7-2.1 1.2L14 22h-4l-.6-2.4-2.1-1.2-2.4.7-2-3.5 1.8-1.9v-3.4L2.9 8.4l2-3.5 2.4.7 2.1-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></button><button id=about onclick="help()">Demo guide</button><span class=pf>P</span></div></header>
+<header><div class="word beam-brand">Beamdesk</div><nav id=nav></nav><div class="user"><button id=settings title="Settings" aria-label="Settings" onclick="emailSettings()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.4 2.1 1.2 2.4-.7 2 3.5-1.8 1.9v3.4l1.8 1.9-2 3.5-2.4-.7-2.1 1.2L14 22h-4l-.6-2.4-2.1-1.2-2.4.7-2-3.5 1.8-1.9v-3.4L2.9 8.4l2-3.5 2.4.7 2.1-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></button><button id=about onclick="help()">Demo guide</button></div></header>
 <main id=main></main><dialog id=dialog></dialog><div role=status id=toast></div><section id=print></section>
 <script src="received.js"></script><script src="engine.js?model=3"></script><script src="art.js"></script><script src="live.js?model=3"></script><script src="mail.js"></script><script>
 if(story){document.body.innerHTML='';document.body.className=version==='3'?'revision':'package'}
@@ -38,7 +41,7 @@ const brand=document.querySelector('.word')
 const home=document.createElement('a')
 home.innerHTML=brand.innerHTML;home.href='?v='+version;home.className='word beam-brand';home.title='Back to the case study';home.style.cssText='text-decoration:none;color:inherit';brand.replaceWith(home)
 }
-let entry=document.createElement('script');entry.src=story?'story.js?brand=2':'app.js?model=3';entry.onload=()=>{
+let entry=document.createElement('script');entry.src=story?'story.js?ui=4':'app.js?ui=4';entry.onload=()=>{
  const toggle=document.createElement('button')
  toggle.id='themeSwitch'
  toggle.type='button'
@@ -52,3 +55,4 @@ let entry=document.createElement('script');entry.src=story?'story.js?brand=2':'a
 }
 document.body.append(entry)
 </script></body></html>
+

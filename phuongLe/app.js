@@ -8,7 +8,7 @@ let r=db.items.find(x=>x.id===Number(params.get('request')))||db.items[0]
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{toast('Browser storage unavailable. Keep this tab open.')}}
 function tick(){
  const t=performance.now()
- if(active&&mode==='Inbox'&&!r.saved&&!$('main').classList.contains('listing'))r.ms+=t-now
+ if(active&&mode==='Inbox'&&r&&!r.saved&&!$('main').classList.contains('listing'))r.ms+=t-now
  now=t
 }
 document.addEventListener('visibilitychange',()=>{tick();active=!document.hidden;save()})
@@ -35,26 +35,77 @@ function avatar(x){
  return '<span class=avatar style="background:'+bg+';color:'+color+'">'+esc(x.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase())+'</span>'
 }
 const tabs=['All','For review','Needs info','Approved']
-function list(){
- $('filters').innerHTML=tabs.map((t,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';list()">'+t+'</button>').join('')
- const arr=db.items.filter(x=>(!tab||state(x)[0]===tabs[tab]||(tab===2&&state(x)[1]==='short'))&&[x.name,x.org,x.subject,x.body,x.id].join(' ').toLowerCase().includes(query.toLowerCase()))
- $('queue').innerHTML=arr.map(x=>'<button class="msg '+(x===r?'sel':'')+'" onclick="openItem('+x.id+')" aria-current="'+(x===r)+'">'+avatar(x)+'<div class=grow><div class=between><b>'+esc(x.name)+'</b><time>'+esc(receivedLabel(x))+'</time></div><div class=clip>'+esc(x.subject)+'</div>'+badge(x)+'</div></button>').join('')||'<div class=empty>No requests match this view.<p>'+btn('Clear filters','clearFilters()')+'</p></div>'
+let results=[]
+let previousId=r?.id
+function updateRequestUrl(){
+ const url=new URL(location.href)
+ if(r&&!($('main').classList.contains('listing')&&matchMedia('(max-width:760px)').matches))url.searchParams.set('request',r.id)
+ else url.searchParams.delete('request')
+ if(url.href!==location.href)history.replaceState(history.state,'',url)
 }
-function clearFilters(){query='';tab=0;$('search').value='';list()}
-function openItem(id){tick();save();r=db.items.find(x=>x.id===id);if(mode!=='Inbox'){query='';tab=0;view('Inbox')}else{list();render()};$('main').classList.remove('listing');$('queue').querySelector('.sel')?.scrollIntoView({block:'nearest'})}
+function matches(x){
+ const inTab=!tab||state(x)[0]===tabs[tab]||(tab===2&&state(x)[1]==='short')
+ return inTab&&[x.name,x.org,x.subject,x.body,x.id].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+}
+function filterRequests(index){
+ tick()
+ tab=index
+ query=$('search').value
+ list(true)
+ render()
+ $('queue').scrollTop=0
+ $('queue').querySelector('.sel')?.scrollIntoView({block:'nearest'})
+}
+function list(filtering=false){
+ // Changing a quote can move it out of the active status tab. Keep the
+ // edited request selected, especially when continuing to email delivery.
+ if(!filtering&&r&&!matches(r))tab=0
+ results=db.items.filter(matches)
+ if(!results.includes(r))r=results.find(x=>x.id===previousId)||results[0]||null
+ if(r)previousId=r.id
+ updateRequestUrl()
+ $('resultCount').textContent=results.length
+ $('filters').innerHTML=tabs.map((t,i)=>'<button class="'+(i===tab?'on':'')+'" aria-pressed="'+(i===tab)+'" onclick="filterRequests('+i+')">'+t+'</button>').join('')
+ $('queue').innerHTML=results.map(x=>'<button class="msg '+(x===r?'sel':'')+'" onclick="openItem('+x.id+')" aria-current="'+(x===r)+'">'+avatar(x)+'<div class=grow><div class=between><b>'+esc(x.name)+'</b><time>'+esc(receivedLabel(x))+'</time></div><div class=clip>'+esc(x.subject)+'</div>'+badge(x)+'</div></button>').join('')||'<div class="empty queueEmpty">No requests match this view.<p>'+btn('Clear filters','clearFilters()')+'</p></div>'
+}
+function clearFilters(){$('search').value='';filterRequests(0);$('search').focus()}
+function openItem(id){
+ tick();save()
+ r=db.items.find(x=>x.id===id)
+ if(mode!=='Inbox'){query='';tab=0;view('Inbox')}
+ else{
+  $('main').classList.remove('listing')
+  list();render()
+ }
+ $('queue').querySelector('.sel')?.scrollIntoView({block:'nearest'})
+}
 function view(m,listing=false){
  tick();mode=m;save()
  $('nav').innerHTML=['Inbox','Quotes','Equipment','Performance'].map(x=>btn(x,"view('"+x+"',true)",mode===x?'active':'',x)).join('')
  $('main').className=m==='Inbox'?'desk'+(listing&&matchMedia('(max-width:760px)').matches?' listing':''):''
  if(m!=='Inbox')return page()
- $('main').innerHTML='<aside><div class=head><div class=between><div class=flex><h2>Inbox</h2><span class=count>'+db.items.length+'</span></div>'+btn('New request','compose()','outline','edit')+'</div><label class=search>'+ic('search')+'<input type=search id=search value="'+esc(query)+'" placeholder="Search requests" aria-label="Search requests" oninput="query=this.value;list()"><kbd>/</kbd></label><div class=tabs id=filters></div></div><div class=queue id=queue></div></aside><article id=article></article>'
+ $('main').innerHTML='<aside><div class=head><div class=between><div class=flex><h2>Inbox</h2><span class=count id=resultCount aria-live=polite>'+db.items.length+'</span></div>'+btn('New request','compose()','outline','edit')+'</div><label class=search>'+ic('search')+'<input type=search id=search value="'+esc(query)+'" placeholder="Search requests" aria-label="Search requests"><kbd>/</kbd></label><div class=tabs id=filters></div></div><div class=queue id=queue></div></aside><article id=article></article>'
+ $('search').addEventListener('input',()=>filterRequests(tab))
  list();render()
 }
+matchMedia('(max-width:760px)').addEventListener('change',()=>{
+ if(mode==='Inbox')updateRequestUrl()
+})
 function render(keep=false){
+ if(!r){
+  if(matchMedia('(max-width:760px)').matches)$('main').classList.add('listing')
+  $('article').innerHTML='<div class="empty noSelection" role=status><h2>No matching requests</h2><p>Try another search or clear your filters.</p>'+btn('Clear filters','clearFilters()')+'</div>'
+  return
+ }
  const y=keep?$('scroll')?.scrollTop:0
- const idx=db.items.indexOf(r)
- $('article').innerHTML='<div class=scroll id=scroll><section><div class=inner><div class=mail><div class="between toolbar"><div class=meta>'+btn('Inbox',"view('Inbox',true)",'mobile icon','prev')+'<span class=req>Request #'+r.id+'</span><span class=sep></span>'+badge(r)+'</div><div class=flex>'+icon('prev','Previous request','openItem(db.items['+(idx-1)+'].id)',idx===0)+icon('next','Next request','openItem(db.items['+(idx+1)+'].id)',idx===db.items.length-1)+'</div></div><h1>'+esc(r.subject)+'</h1><div class=sender>'+avatar(r)+'<div class=grow><b>'+esc(r.name)+'</b><div class=sub>'+esc(r.org)+'</div></div><time class=sub>'+esc(receivedLabel(r,true))+'</time></div><div class=body>'+esc(r.body)+'</div></div></div></section><section class=quote><div class=inner id=quote></div></section></div><div class=action id=action></div>'
+ const idx=results.indexOf(r)
+ $('article').innerHTML='<div class=scroll id=scroll><section><div class=inner><div class=mail><div class="between toolbar"><div class=meta>'+btn('Inbox',"view('Inbox',true)",'mobile icon','prev')+'<span class=req>Request #'+r.id+'</span><span class=sep></span>'+badge(r)+'</div><div class=flex>'+icon('prev','Previous request','openItem(results['+(idx-1)+'].id)',idx===0)+icon('next','Next request','openItem(results['+(idx+1)+'].id)',idx===results.length-1)+'</div></div><h1>'+esc(r.subject)+'</h1><div class=sender>'+avatar(r)+'<div class=grow><b>'+esc(r.name)+'</b><div class=sub>'+esc(r.org)+'</div></div><time class=sub>'+esc(receivedLabel(r,true))+'</time></div><div class=body>'+esc(r.body)+'</div></div></div></section><section class=quote><div class=inner id=quote></div></section></div><div class=action id=action></div>'
  quote();$('scroll').scrollTop=y||0
+}
+function sourceLabel(x){
+ if(x.manual)return 'Manual entry'
+ if(x.discrepancy)return 'Review AI discrepancy'
+ return x.cloud?'AI extraction':'Rule-based extraction'
 }
 function quote(){
  const {days,units,issues,sum,shortages}=summary(r),lock=r.saved?'disabled':''
@@ -65,7 +116,8 @@ function quote(){
  return
 }
  const field=(title,k)=>'<label>'+title+'<input aria-label="'+title+'" type=date min="2000-01-01" max="2099-12-31" required value="'+r[k]+'" '+lock+' onchange="dateChange(\''+k+'\',this)"></label>'
- let html='<div class=between><div class=flex><h2>'+(r.saved?'Approved quote':'Draft quote')+'</h2>'+(r.manual?'<span class=tag>Manual</span>':'<button class=tag onclick="explain()">'+ic('spark',15)+ (r.discrepancy?'AI review':r.cloud?'Cloudflare Workers AI extraction':'AI assisted')+'</button>')+'</div>'+(r.saved?btn('Print quote','printQuote()','outline','print'):btn('Add item','pick(-1)','outline','add'))+'</div>'
+ const source='<button type="button" class="tag" onclick="explain()" aria-haspopup="dialog">'+ic('info',16)+sourceLabel(r)+'</button>'
+ let html='<div class="quoteHead"><h2>'+(r.saved?'Approved quote':'Draft quote')+'</h2>'+source+(r.saved?btn('Print quote','printQuote()','outline','print'):btn('Add item','pick(-1)','outline','add'))+'</div>'
  html+='<div class=dates>'+field('Pickup','from')+field('Return','to')+'<small>'+ic('calendar',16)+(days?days+' rental day'+(days===1?'':'s'):'Dates needed')+'</small></div>'
  if(r.replacements?.length&&!r.manual){
    const label=r.replacements.map(({id,was,now})=>esc(gear[id][0])+' changed from '+was+' to '+now+'.').join(' ')
@@ -75,7 +127,7 @@ function quote(){
  html+='<div class=table><div class="item labels"><span>Equipment</span><span style="text-align:center">Qty</span><span class=right>Daily rate</span><span class=right>Amount</span><span></span></div>'
  html+=r.rows.map(({id,qty,name},i)=>{
  let g=gear[id],bad=g&&units[id]>g[3],label=esc(g?g[0]:name+' · select variant')
- return '<div class="item '+(bad?'short':'')+'"><div class=prod>'+photo(id)+'<div class=grow>'+(r.saved?'<b>'+label+'</b>':'<button onclick="pick('+i+')">'+label+ic('down',15)+'</button>')+'<div class="sku '+(!g||bad?'warn':'')+'">'+(g?g[1]+' · '+g[3]+' in stock':'No exact match')+'</div></div></div><input '+lock+(bad?' aria-invalid="true" aria-describedby="quoteIssues"':'')+' aria-label="Quantity for '+label+'" type=number class="qty '+(bad?'bad':'')+'" min=1 max=999 required value="'+(qty||'')+'" onchange="qtyChange('+i+',this)"><span class="right rate">'+(g?money(g[2]):'—')+'</span><b class="right amount">'+(g&&days&&qty?money(g[2]*days*qty):'—')+'</b>'+(r.saved?'':icon('delete','Remove '+label,'removeRow('+i+')'))+'</div>'
+ return '<div class="item '+(bad?'short':'')+'"><div class=prod>'+photo(id)+'<div class=grow>'+(r.saved?'<b>'+label+'</b>':'<button onclick="pick('+i+')">'+label+ic('down',15)+'</button>')+'<div class="sku '+(!g||bad?'warn':'')+'">'+(g?g[1]+' · '+g[3]+' in stock':'No exact match')+'</div></div></div><label class=quantity><span>Quantity</span><input '+lock+(bad?' aria-invalid="true" aria-describedby="quoteIssues"':'')+' aria-label="Quantity for '+label+'" type=number class="qty '+(bad?'bad':'')+'" min=1 max=999 required value="'+(qty||'')+'" onchange="qtyChange('+i+',this)"></label><span class="right rate">'+(g?money(g[2]):'—')+'</span><b class="right amount">'+(g&&days&&qty?money(g[2]*days*qty):'—')+'</b>'+(r.saved?'':icon('delete','Remove '+label,'removeRow('+i+')'))+'</div>'
  }).join('')||'<div class=empty>No equipment added yet.</div>'
  html+='</div><div class=footnote>'+ic('info',15)+'Demo rates and stock · Pickup and return days included · Before tax</div>'
  $('quote').innerHTML=html
@@ -147,7 +199,18 @@ async function submitRequest(){
  x.receivedAt=new Date().toISOString();x.email=v("recipient");if(!await processRequest(x))return;tick();db.items.unshift(x);r=x;tab=0;query='';dialog.close();view('Inbox')
 }
 function explain(){
- pop('Request analysis','<p>Suggested intent <b>'+r.type+'</b></p><p class=sub>A small Naive Bayes classifier trained on fictional examples runs in this browser. '+(r.discrepancy?esc(r.discrepancy)+' Model output: '+(r.aiRows.map(q=>esc((q.qty||'?')+' × '+(gear[q.id]?.[0]||'Unknown'))).join(', ')||'No equipment')+'.':r.cloud?'Cloudflare Workers AI extracted the gear list. Local rules handle dates and prices.':'Catalogue and date rules extract details.')+' Reply text comes from templates.</p><h3>Initial extraction</h3><p>'+esc(r.initial.from||'Pickup unknown')+' – '+esc(r.initial.to||'Return unknown')+'</p>'+r.initial.rows.map(x=>'<p>'+(x.qty||'?')+' × '+esc(gear[x.id]?.[0]||x.name+' (unresolved)')+'</p>').join('')+'<p class=sub>Unknown items, revisions and shorthand can be missed. Compare every line with the email. Stock is a fixed demo snapshot.</p>')
+ const rows=r.manual?[]:r.initial.rows
+ const facts=[
+  ['Request type',esc(r.type)+' (local classifier)'],
+  ['Equipment',r.manual?'Entered by staff':r.discrepancy?'Cloudflare Workers AI and catalogue rules disagree':r.cloud?'Cloudflare Workers AI':'Local catalogue rules'],
+  ['Rental dates',r.manual?'Entered by staff':'Local date rules'],
+  ['Pricing','Fixed daily rates in CAD'],
+  ['Inventory','Sample stock only'],
+  ['Reply','Editable template with staff approval']
+ ]
+ const alert=r.discrepancy?'<p class="notice">'+esc(r.discrepancy)+' Model output: '+(r.aiRows.map(q=>esc((q.qty||'?')+' × '+(gear[q.id]?.[0]||'Unknown'))).join(', ')||'No equipment')+'.</p>':''
+ const initial=r.manual?'<p>Staff started with a blank quote.</p>':'<h3>Initial draft</h3><p>'+esc(r.initial.from||'Pickup unknown')+' – '+esc(r.initial.to||'Return unknown')+'</p>'+rows.map(x=>'<p>'+(x.qty||'?')+' × '+esc(gear[x.id]?.[0]||x.name+' (unresolved)')+'</p>').join('')
+ pop('Request analysis',alert+'<dl class="analysis">'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+initial+'<p class=sub>Compare the draft with the latest email. Check live availability before confirming equipment.</p>')
 }
 function help(){
  pop('Beamdesk · Demo guide','<p>AI Rental Operations Assistant by Phương · <a href="./ideas.html">Development Ideas</a></p><p class=aiBox>'+limitNote+'</p><p class=sub>A front desk workspace for a film lighting rental team. Use fictional requests and rates. Enter a test address you control for email demos.</p><h3>Try a review</h3><p>Check Maya’s order, open Review quote and approve the draft. Print the estimate from Quotes.</p><h3>Check a revision</h3><p>Noah asked for two lights instead of four. Beamdesk excludes the earlier quantity. Verify that the draft lists two lights for two days at $210 per day, totalling $840 before tax. Ethan’s request needs a clarification reply.</p><h3>Compare handling time</h3><p>Use New request and load the same example twice, once with a blank quote. Approve both to compare in Performance.</p><h3>How it works</h3><p class=sub>A local AI classifier suggests intent. Rules match items, dates and rates. Templates draft replies for human review. Use Settings to choose how to send a reviewed message. No live inbox or booking sync.</p>',btn('Reset demo','resetAsk()')+btn('Close','dialog.close()','primary'))
@@ -162,7 +225,7 @@ function page(){
  }else if(mode==='Quotes'){
  const saved=db.items.filter(x=>x.saved),other=db.items.filter(x=>!x.saved&&x.rows.length)
  const lines=arr=>arr.map(x=>'<button class=line onclick="openItem('+x.id+')">'+ic('Quotes')+'<div class=grow><b>#'+x.id+' · '+esc(x.name)+'</b><p>'+esc(x.subject)+'</p></div>'+badge(x)+'<b>'+(summary(x).issues.length?'Pending':money(summary(x).sum))+'</b>'+ic('next')+'</button>').join('')
- html='<p>Open an approved estimate to print or copy the reviewed reply.</p><h2>Approved ('+saved.length+')</h2>'+(lines(saved)||'<div class=empty>Review a draft to save your first approved quote.</div>')+'<h2>Drafts ('+other.length+')</h2>'+lines(other)
+ html='<p>Open an approved estimate to print it or prepare an email.</p><h2>Approved ('+saved.length+')</h2>'+(lines(saved)||'<div class=empty>Review a draft to save your first approved quote.</div>')+'<h2>Drafts ('+other.length+')</h2>'+lines(other)
  }else{
  const avg=m=>{const a=db.logs.filter(x=>x.manual===m);return a.length?secs(a.reduce((n,x)=>n+x.ms,0)/a.length)+' avg. · '+a.length+(a.length===1?' approval':' approvals'):'No approvals yet'}
  html='<p>Time spent viewing each request in the foreground, including review. Idle time in the open tab counts. Reapprovals start a new session.</p><h2>Handling time</h2>'+[false,true].map(m=>'<div class=line><b class=grow>'+(m?'Manual entry':'Assisted entry')+'</b>'+avg(m)+'</div>').join('')+'<h2>Approval history</h2>'+(db.logs.map(x=>'<div class=line><div class=grow><b>#'+x.id+' · '+esc(x.subject)+'</b><p>'+(x.manual?'Manual':x.edits?'Assisted · fields edited':'Assisted · unchanged fields')+'</p></div>'+money(x.sum)+'<b>'+secs(x.ms)+'</b></div>').join('')||'<div class=empty>Load the same example twice using New request.<br>Choose manual entry for one run, then approve both quotes.</div>')+'<p class=tiny>Compare similar requests only. Editing a field does not necessarily mean the initial extraction was wrong.</p>'
@@ -172,7 +235,8 @@ function page(){
 }
 $('about').innerHTML=ic('help')+'Demo guide'
 $('about').setAttribute('aria-label','Demo guide')
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!dialog.open&&$('search')&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(matchMedia('(max-width:760px)').matches)$('main').classList.add('listing');$('search').focus()}})
-view('Inbox')
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!dialog.open&&$('search')&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(matchMedia('(max-width:760px)').matches){$('main').classList.add('listing');updateRequestUrl()};$('search').focus()}})
+view('Inbox',!params.has('request'))
 
 if(version){document.title='Beamdesk · Rental inbox';document.querySelector('.sel')?.scrollIntoView({block:'nearest'})}
+

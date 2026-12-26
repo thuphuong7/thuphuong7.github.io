@@ -8,12 +8,12 @@
 .item.short .sku,.item.short .prod button,.item.short .amount,.stat.short{color:var(--error-text)}
 .item.short .qty.bad{color:var(--error-text);background:var(--error-field);border-color:var(--error-solid);font-weight:660}
 .item.short .rate{color:var(--ink)}
-.stat.short:before{background:var(--error-solid)}
+
 .item.short .prod{padding-left:5px}
 .item.short .prod button:hover{text-decoration:underline}
 @media(max-width:1030px){[data-surface=desk] header .user{gap:4px}[data-surface=desk] #about{font-size:0;gap:0;padding:8px}}
 @media(max-width:760px){[data-surface=story] #themeSwitch{margin:0}[data-surface=story] header nav{gap:8px}}
-@media(max-width:360px){[data-surface=desk] .word{gap:4px}[data-surface=desk] .pf{display:none}[data-surface=story] nav .btn{padding-inline:8px}}
+@media(max-width:360px){[data-surface=desk] .word{gap:4px}[data-surface=story] nav .btn{padding-inline:8px}}
 @media screen{
  [data-theme=dark]{color-scheme:dark}
  [data-theme=dark][data-surface=desk]{
@@ -39,7 +39,7 @@
  [data-theme=dark] .stat:not(.warn,.short,.pass){color:var(--blue)}
  [data-theme=dark] .stat.pass{color:var(--green)}
  [data-theme=dark] :is(.stat.warn,.sku.warn){color:var(--amber)}
- [data-theme=dark] .tag{color:var(--blue);background:#22334f;border-color:#304668}
+ [data-theme=dark] .quoteHead .tag{color:var(--sub)}
  [data-theme=dark] .sep{border-color:var(--edge)}
  [data-theme=dark] .pic{background:#c5ccd6}
  [data-theme=dark] :is(.primary,.dark){color:white;background:#275bd4;border-color:#507ede}
@@ -49,13 +49,13 @@
  [data-theme=dark] .item.short .qty.bad{color:var(--error-text);background:var(--error-field);border-color:var(--error-solid)}
  [data-theme=dark] .item .icon:hover{color:var(--error-text)}
  [data-theme=dark] input::placeholder,[data-theme=dark] textarea::placeholder{color:#a8b0bc}
- [data-theme=dark] dialog{border:1px solid var(--edge);box-shadow:0 20px 80px #0007}
+ [data-theme=dark] dialog{border:1px solid var(--edge);box-shadow:0 6px 18px #0005}
  [data-theme=dark] dialog::backdrop{background:#000a}
  [data-theme=dark] #toast{background:#ebf0fa;color:#1d2330}
  [data-theme=dark] :is(input,textarea,button,select):focus-visible{outline-color:var(--blue)}
  [data-theme=dark][data-surface=story]{--ink:#f8f2ec;--accent:#ff907a;--muted:#cbbfb6;--cream:#1b1919;--rule:#49413d}
  [data-theme=dark] .cover{background:url(grain.svg),radial-gradient(ellipse at 77% 48%,#47342e,transparent 63%),linear-gradient(125deg,#171619,#292221)}
- [data-theme=dark] .paper{--muted:#655955;--accent:#b73a27;color:#241b18;box-shadow:0 2px 3px #100d0c65,10px 17px 42px #100c0c66}
+ [data-theme=dark] .paper{--muted:#655955;--accent:#b73a27;color:#241b18;box-shadow:0 2px 3px #100d0c65,4px 8px 16px #100c0c46}
  [data-theme=dark] .btn{background:#fb907a;color:#2a1210;border-color:#ffaf9d}
  [data-theme=dark] .btn.light{background:#342f2d;color:#fff7f2;border-color:#675c57}
  [data-theme=dark] .step button{border-color:#5e504c}
@@ -79,7 +79,7 @@ header .user{gap:7px}
 .mailNote{color:var(--sub);font-size:14px;overflow-wrap:anywhere}
 .dfoot{gap:8px}
 @media(max-width:1150px){[data-surface=desk] #about{font-size:0;gap:0;padding:8px}}
-@media(max-width:950px) and (min-width:761px){[data-surface=desk] .pf{display:none}header{gap:8px}nav button{padding:8px 6px}}
+@media(max-width:950px) and (min-width:761px){header{gap:8px}nav button{padding:8px 6px}}
 @media(max-width:410px){header .user{gap:2px}#settings{padding:5px;min-width:34px}.dfoot{flex-wrap:wrap}.dfoot .primary{max-width:100%}}
 #connection{border-block:1px solid var(--line);margin:12px 0;padding:14px 0}
 #setup{font-size:14px;margin-bottom:14px}
@@ -103,3 +103,6 @@ header .beam-brand::before{
  header .beam-brand:is(.word,.logo){font-size:21px;gap:6px}
  header .beam-brand::before{width:22px;height:22px}
 }
+
+
+[data-theme=dark][data-surface=story] .btn:hover{background:#ffaf9d;color:#271d19}
